@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spin and Explain</title>
+<meta name="claude:search" content="A single landing page that picks a random topic with a spinning drum, like an iPhone date picker or a lottery wheel, for practising two-minute explainer videos. Topics cover chip verification, chip design, law and rights in Pakistan, problems and fixes in Pakistan, fitness and health, and beauty and self-care. Deep wine stage with a large 3D scroll wheel over faint circuit traces, colour-coded themes and a result card with what to cover and a link to look the topic up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: smart and warm — a practice tool for someone who knows a lot and wants to explain it well.
+   IDEA: a lottery drum laid over a silicon die; spin it, whatever stops in the window is your next two-minute explainer.
+   PICTURE: a large 3D drum of colour-coded topics with a lit window and pointers, faint circuit traces behind.
+   COLOUR and TYPE: deep wine stage #3a1530, ivory drum, six theme inks; Fraunces for topics, Inter for UI.
+   LAYOUT: left title, spin button and winning card; right the drum; theme tiles below. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120a10);--ink:light-dark(#16121a,#f0e9ee);--mute:light-dark(#5f5866,#a99ba6);--line:light-dark(#e6dfe4,#33232e);--stage:light-dark(#3a1530,#260d1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:12px}
+button:focus-visible,a:focus-visible,.drum:focus-visible{outline:3px solid #f2a7c8;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--stage);color:#f6eaf1;position:relative;overflow:hidden}
+.hero .bgart{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55}
+.hgrid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:'intro drum' 'ctrl drum';gap:0 clamp(24px,4vw,64px);align-items:center}
+.intro{grid-area:intro;align-self:end}.ctrl{grid-area:ctrl;align-self:start}.drumwrap{grid-area:drum}
+.brand{font-size:15px;font-weight:600;color:#f2b8d2;display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.brand i{width:12px;height:12px;border-radius:3px;background:#f07ab0;box-shadow:0 0 0 4px rgba(240,122,176,.22)}
+h1{font-family:Fraunces,Georgia,serif;font-weight:400;font-size:clamp(36px,5.2vw,52px);line-height:1.05;margin:0 0 14px;text-wrap:balance}
+.lede{font-size:17px;color:#e0c6d4;margin:0 0 22px;max-width:40ch}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.spin{background:#fff;color:#3a1530;border:0;padding:0 34px;font-weight:700;font-size:18px;min-height:56px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.3),inset 0 -3px 0 #ecd6e1}
+.spin:disabled,.ghost:disabled{opacity:.65;cursor:default}
+.ghost{background:transparent;border:1px solid rgba(255,255,255,.35);color:#f6eaf1;padding:0 16px;font-weight:600;border-radius:99px}
+.ghost[aria-pressed=false]{opacity:.7}
+.win{margin-top:24px;background:#fff;color:#16121a;border-radius:18px;padding:20px 22px;position:relative;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.3)}
+.win::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--c,#f07ab0)}
+.win.show{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.94);opacity:.2}to{transform:none;opacity:1}}
+.wtag{font-size:14px;font-weight:700;color:var(--c);display:flex;align-items:center;gap:8px}
+.wtag svg{width:22px;height:22px;flex:none}
+#wPhrase{font-family:Fraunces,Georgia,serif;font-size:clamp(28px,3.6vw,40px);line-height:1.1;margin:6px 0 0;text-wrap:balance}
+#wAngle{margin:12px 0 0;font-size:16px;color:#4f4753}
+#wAngle b{display:block;font-size:13px;color:#7c7380;font-weight:600;margin-bottom:2px}
+#wNote{margin:10px 0 0;font-size:13px;color:#7c7380}
+.wfoot{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.mini{background:transparent;border:1px solid #ddd3da;color:#16121a;padding:0 14px;font-size:14px;font-weight:600;min-height:40px;border-radius:10px;display:inline-flex;align-items:center;text-decoration:none}
+.waiting #wPhrase{color:#9a909e}
+.drumwrap{position:relative;height:clamp(380px,44vw,470px);display:flex;align-items:center}
+.drum{position:relative;width:100%;height:100%;border-radius:28px;background:#fbf6f2;overflow:hidden;perspective:900px;cursor:grab;touch-action:none;user-select:none;box-shadow:0 30px 70px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.6)}
+.drum.drag{cursor:grabbing}
+.drum::before,.drum::after{content:"";position:absolute;left:0;right:0;height:38%;z-index:3;pointer-events:none}
+.drum::before{top:0;background:linear-gradient(#3a1530 0%,rgba(58,21,48,.55) 35%,rgba(251,246,242,0))}
+.drum::after{bottom:0;background:linear-gradient(0deg,#3a1530 0%,rgba(58,21,48,.55) 35%,rgba(251,246,242,0))}
+.window{position:absolute;left:14px;right:14px;top:50%;height:68px;transform:translateY(-50%);border-radius:14px;background:rgba(255,255,255,.92);box-shadow:0 0 0 2px var(--wc,#f07ab0),0 8px 24px rgba(0,0,0,.12);z-index:1;transition:box-shadow .3s}
+.drum.won .window{box-shadow:0 0 0 3px var(--wc),0 0 0 9px color-mix(in srgb,var(--wc) 25%,transparent),0 8px 24px rgba(0,0,0,.15)}
+.ptr{position:absolute;top:50%;width:0;height:0;border:14px solid transparent;transform:translateY(-50%);z-index:5}
+.ptr.l{left:-2px;border-left:18px solid #fff;filter:drop-shadow(2px 0 3px rgba(0,0,0,.3))}
+.ptr.r{right:-2px;border-right:18px solid #fff;filter:drop-shadow(-2px 0 3px rgba(0,0,0,.3))}
+.items{position:absolute;inset:0;transform-style:preserve-3d;z-index:2}
+.it{position:absolute;left:30px;right:30px;top:50%;height:60px;margin-top:-30px;display:flex;align-items:center;gap:12px;backface-visibility:hidden;font-family:Fraunces,Georgia,serif;font-size:clamp(19px,2.2vw,24px);color:#2c2430;white-space:nowrap;overflow:hidden}
+.it b{width:12px;height:12px;border-radius:4px;flex:none}
+.it span{overflow:hidden;text-overflow:ellipsis}
+.it small{margin-left:auto;font:600 12px Inter,sans-serif;color:#8d8390;flex:none}
+.it.c{color:#120d14;font-weight:600}
+.it.c small{color:var(--ic)}
+@media(max-width:860px){.hgrid{grid-template-columns:1fr;grid-template-areas:'intro' 'drum' 'ctrl';gap:20px}.drumwrap{height:380px}.lede{margin:0}}
+@media(max-width:480px){.it small{display:none}.it{left:24px;right:24px}}
+</style>
+<section class="band hero">
+  <svg class="bgart" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g stroke="#5c2a4c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 90 H180 L220 130 H420"/><path d="M0 160 H120 L170 210 H300 L340 250 H520"/>
+      <path d="M0 470 H140 L190 420 H360"/><path d="M0 540 H260 L300 500 H470 L510 540 H640"/>
+      <path d="M760 40 V120 L800 160 V260"/><path d="M1200 120 H1060 L1020 160 H900"/>
+      <path d="M1200 480 H1080 L1030 530 H880"/><path d="M620 600 V540 L660 500 H760"/>
+    </g>
+    <g fill="#5c2a4c"><circle cx="420" cy="130" r="6"/><circle cx="520" cy="250" r="6"/><circle cx="360" cy="420" r="6"/><circle cx="640" cy="540" r="6"/><circle cx="800" cy="260" r="6"/><circle cx="900" cy="160" r="6"/><circle cx="880" cy="530" r="6"/><circle cx="760" cy="500" r="6"/></g>
+  </svg>
+  <div class="wrap hgrid">
+    <div class="intro">
+      <div class="brand"><i></i>Spin and Explain</div>
+      <h1>Spin it. Learn it. Explain it.</h1>
+      <p class="lede">Spin the wheel or flick it yourself. Wherever it stops is your next explainer: chip verification and design, your rights under the law, Pakistan’s problems, fitness and beauty.</p>
+    </div>
+    <div class="ctrl">
+      <div class="acts">
+        <button class="spin" id="spin">Spin</button>
+        <button class="ghost" id="same">Spin this theme only</button>
+        <button class="ghost" id="snd" aria-pressed="true">Sound on</button>
+      </div>
+      <div class="win waiting" id="win">
+        <div class="wtag" id="wTag">Your topic</div>
+        <p id="wPhrase">Waiting for the first spin…</p>
+        <p id="wAngle" hidden></p>
+        <p id="wNote" hidden></p>
+        <div class="wfoot" id="wFoot" hidden><button class="mini" id="angBtn">What to cover</button><a class="mini" id="look" href="#" target="_blank" rel="noopener">Look it up</a><button class="mini" id="copy">Copy</button></div>
+      </div>
+    </div>
+    <div class="drumwrap">
+      <span class="ptr l"></span><span class="ptr r"></span>
+      <div class="drum" id="drum" tabindex="0" role="listbox" aria-label="Topic wheel. Drag or use arrow keys to turn it.">
+        <div class="window"></div>
+        <div class="items" id="items"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+.how div{border-top:3px solid var(--c);padding-top:12px}
+.how b{display:block;font-family:Fraunces,Georgia,serif;font-weight:400;font-size:21px;line-height:1.2;margin-bottom:4px}
+.how span{font-size:15px;color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);border-radius:18px;padding:20px 18px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px 14px;align-items:start;background:var(--bg);transition:transform .15s,box-shadow .15s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.08)}
+.tile:focus-visible{outline:3px solid var(--c);outline-offset:3px}
+.tile svg{width:44px;height:44px}
+.tile h3{margin:0;font-family:Fraunces,Georgia,serif;font-weight:400;font-size:21px;line-height:1.15}
+.tile p{margin:0;font-size:14px;color:var(--mute)}
+.tile .on{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;color:var(--c);margin-top:4px}
+.tile .on::before{content:"";width:18px;height:18px;border-radius:5px;border:2px solid var(--c);display:inline-block}
+.tile[aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.tile[aria-pressed=true] .on::before{background:var(--c);box-shadow:inset 0 0 0 3px var(--bg)}
+.tile[aria-pressed=false]{opacity:.55}
+h2{font-family:Fraunces,Georgia,serif;font-weight:400;font-size:clamp(26px,3.2vw,34px);line-height:1.1;margin:0}
+.sub{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.sub button{background:transparent;border:1px solid var(--line);padding:0 16px;font-weight:600}
+@media(max-width:1000px){.tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}.how{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.how{grid-template-columns:1fr}}
+</style>
+<section class="band"><div class="wrap">
+  <h2>From spin to video</h2>
+  <div class="how">
+    <div style="--c:#0f8f83"><b>1 · Learn it</b><span>Spend 15–20 minutes on the topic. Use “Look it up”, then read one solid source, not ten.</span></div>
+    <div style="--c:#2a6fdb"><b>2 · Find the one idea</b><span>Write one sentence: what should a viewer remember? If you can’t, you don’t understand it yet.</span></div>
+    <div style="--c:#d06514"><b>3 · Three points</b><span>What it is, why it matters, an example. Three bullets, no script.</span></div>
+    <div style="--c:#c43d55"><b>4 · Record two minutes</b><span>Explain it to a smart friend from another field. No jargon without saying what it means.</span></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="sub"><div><h2>What goes on the wheel</h2><p style="margin:6px 0 0;color:var(--mute)">Tap a theme to add it to the wheel or take it off.</p></div>
+  <button id="allOn">Put all on the wheel</button></div>
+  <div class="tiles" id="tiles"></div>
+</div></section>
+
+<footer class="band" style="border-top:1px solid var(--line);padding-block:22px;font-size:14px;color:var(--mute)"><div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+  <span>Spin and Explain · a personal practice wheel</span><span id="foot"></span>
+</div></footer>
+
+<script>
+{
+const S='fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"';
+const I={
+ver:`<svg viewBox="0 0 48 48" ${S}><path d="M8 24l10 10 22-22"/><rect x="4" y="4" width="40" height="40" rx="6"/></svg>`,
+chip:`<svg viewBox="0 0 48 48" ${S}><rect x="12" y="12" width="24" height="24" rx="3"/><rect x="19" y="19" width="10" height="10" rx="1"/><path d="M18 12V5M24 12V5M30 12V5M18 43v-7M24 43v-7M30 43v-7M12 18H5M12 24H5M12 30H5M43 18h-7M43 24h-7M43 30h-7"/></svg>`,
+law:`<svg viewBox="0 0 48 48" ${S}><path d="M24 6v36M14 42h20M8 12h32"/><path d="M12 12l-6 14a6 6 0 0 0 12 0zM36 12l-6 14a6 6 0 0 0 12 0z"/></svg>`,
+pk:`<svg viewBox="0 0 48 48" ${S}><path d="M30 10a14 14 0 1 0 8 25 12 12 0 1 1-8-25z"/><path d="M36 14l1.5 4 4 .3-3 2.6 1 4-3.5-2.2-3.5 2.2 1-4-3-2.6 4-.3z"/></svg>`,
+fit:`<svg viewBox="0 0 48 48" ${S}><path d="M6 20v8M12 15v18M36 15v18M42 20v8M12 24h24"/></svg>`,
+glow:`<svg viewBox="0 0 48 48" ${S}><path d="M24 4l3.5 10.5L38 18l-10.5 3.5L24 32l-3.5-10.5L10 18l10.5-3.5z"/><path d="M37 30l1.6 4.4L43 36l-4.4 1.6L37 42l-1.6-4.4L31 36l4.4-1.6z"/></svg>`};
+
+const TH=[
+{k:'ver',n:'Chip verification',s:'Verification',c:'#0f8f83',d:'UVM, SystemVerilog, coverage, assertions, formal and debugging.',t:`
+UVM in two minutes|What problem does UVM solve, and what are its main building blocks?
+Constrained random testing|Why random stimulus finds bugs directed tests miss, and why it needs constraints.
+Functional coverage|How do you know you’ve tested enough? Covergroups, bins and crosses.
+Code coverage vs functional coverage|Why 100% code coverage still doesn’t mean the design works.
+SystemVerilog assertions|What an assertion checks, and an example of a simple SVA property.
+Scoreboards|How a scoreboard compares what the design did with what it should do.
+Reference models|Why build a model of the design, and how do you trust the model?
+Formal verification|Proving instead of simulating: when is formal better than simulation?
+Testbench architecture|Driver, monitor, sequencer, agent, environment: who does what?
+Blocking vs non-blocking|Why = and <= behave differently, and the bugs that come from mixing them.
+Race conditions in simulation|Why the same code can pass or fail depending on simulator order.
+X-propagation|What an X means in simulation, and why it can hide real bugs.
+Verification plan|What goes in a good vplan, and how does it drive the work?
+Coverage closure|The last 5% of coverage: why it takes so long and how to get there.
+Regression and debug|A test failed overnight. Walk through how you debug it.
+Gate-level simulation|Why simulate the netlist when RTL already passes?
+Emulation and FPGA prototyping|When does simulation become too slow, and what replaces it?
+Shift-left verification|Starting verification earlier: what does it mean in practice?
+Verification IP|What is a VIP, and when would you buy one instead of building it?
+Bug escapes|A bug reached silicon. What does that cost, and how do teams prevent it?`},
+{k:'chip',n:'Chip design',s:'Chip design',c:'#2a6fdb',d:'From RTL to silicon: timing, clocks, protocols, power and the industry.',t:`
+Setup and hold time|Explain both with a simple analogy, and what happens when each is violated.
+Metastability|What happens when a flip-flop can’t decide, and how do synchronisers help?
+Clock domain crossing|Why passing signals between clocks is dangerous, and the standard fixes.
+Static timing analysis|How do we know a chip will run at its target frequency without simulating it?
+Finite state machines|Moore vs Mealy, with an everyday example like a traffic light.
+Pipelining|Why splitting work into stages makes a processor faster.
+FIFO depth|How do you decide how deep a FIFO needs to be?
+AXI protocol|Channels, handshakes and why AXI is everywhere in SoCs.
+Valid–ready handshake|The simplest flow-control idea in hardware, explained.
+Cache memory|Why caches exist and what a cache miss costs.
+RISC-V|What an open instruction set changes for the chip industry.
+ASIC vs FPGA|When would you build a custom chip instead of using an FPGA?
+Synthesis|How RTL code becomes gates.
+Low-power design|Clock gating, power gating and why battery life is a design problem.
+Design for test|Scan chains and why chips are designed to be tested after manufacture.
+Reset strategy|Synchronous vs asynchronous reset, and why it matters.
+Tape-out|What happens on the day a chip design goes to the fab?
+Process nodes|What does ‘3 nanometre’ actually mean, and does it still mean what it says?
+Chiplets|Why the industry is moving from one big chip to many small ones.
+Semiconductors in Pakistan|What would it take for Pakistan to grow a chip design industry?`},
+{k:'law',n:'Law & your rights',s:'Law',c:'#7a4fd0',d:'Basic rights every woman in Pakistan should know, and how to use them.',t:`
+Haq mehr|What is mehr, whose right is it, and when must it be paid?
+The nikahnama|Which clauses in the nikahnama matter most, and why read it before signing?
+Khula|How can a woman seek divorce through the family court?
+Right to inheritance|What share do daughters, wives and sisters have, and why is it so often denied?
+Workplace harassment|What does the 2010 harassment law cover, and where can a woman complain?
+The Ombudsperson for harassment|What does the Federal Ombudsperson do, and how is a complaint filed?
+Domestic violence laws|What protection exists, and how does it differ by province?
+Online harassment|Which law covers cyber-harassment, and how do you report it to the FIA?
+Child marriage|What does the law say about minimum marriage age, and does it differ by province?
+Custody and guardianship|Who gets custody of children after divorce, and what does the court consider?
+Maintenance (nafqa)|What can a wife and children claim for support, and how?
+Women’s property rights|How can a woman protect property that is legally hers?
+Free legal aid|Where can someone get legal help without money?
+Filing an FIR|What is an FIR, and what can you do if police refuse to register one?
+Right to education|What does Article 25-A promise every child?
+Maternity rights at work|What should a working woman know about maternity leave?
+Equal pay|Is equal pay for equal work a legal right in Pakistan?
+Consumer rights|What can you do when a shop or company cheats you?
+Your rights when arrested|What rights does a person have if detained by police?
+Dowry|What does the law say about dowry, and why does the practice continue?`},
+{k:'pk',n:'Pakistan: problems & fixes',s:'Pakistan',c:'#3e8a50',d:'Big national problems, explained clearly, with one realistic fix each.',t:`
+Water scarcity|Why is a country with big rivers running short of water, and one fix?
+Load-shedding and circular debt|Why does the power go out, and what is circular debt?
+Brain drain|Why are skilled people leaving, and what would make them stay?
+Out-of-school children|Why are millions of children out of school, and what works to bring them back?
+Smog in Lahore|What causes the smog season, and what can actually reduce it?
+Karachi’s traffic and transport|Why is getting around Karachi so hard, and what has worked in other cities?
+Plastic and waste|Where does Pakistan’s waste go, and what could change it?
+Floods and climate resilience|What did the floods teach us about preparing for the next one?
+Inflation|Explain inflation to someone who only sees prices rising.
+Women in the workforce|Why do so few women work outside the home, and what would help?
+Population growth|Why does population growth matter for every other problem?
+The tax base|Why do so few people pay income tax, and why does it matter?
+Tech and IT exports|Can tech exports be Pakistan’s way forward?
+Heatwaves|How do rising temperatures hit cities like Karachi, and what can protect people?
+Healthcare access|Why is good healthcare so hard to reach for many people?
+Street crime|What actually reduces street crime in big cities?
+Rural internet access|What changes when a village gets reliable internet?
+Youth unemployment|Degrees but no jobs: what is going wrong?
+Food security|Can an agricultural country go hungry? Explain how.
+Civic sense|Why does it matter, and can it be taught?`},
+{k:'fit',n:'Fitness & health',s:'Fitness',c:'#d06514',d:'Training, recovery, sleep, energy and habits that actually last.',t:`
+Strength training for women|Why lifting weights matters, and the myths that stop women starting.
+Progressive overload|The one principle behind getting stronger.
+Cardio vs weights|Which do you need, and why the answer is usually both?
+Walking|Why the simplest exercise is so underrated.
+Protein|What protein does in the body, and why it matters for training.
+Sleep and recovery|What happens to your body while you sleep?
+Rest days|Why muscles grow when you rest, not when you train.
+Desk posture|What hours at a desk do to your neck and back, and simple fixes.
+Mobility vs flexibility|What’s the difference, and why does it matter as you age?
+Hydration|What does water actually do for energy and focus?
+Stress and cortisol|How stress shows up in the body.
+Building a habit|Why most fitness plans fail by week three, and what lasts.
+Exercise and mental health|What the evidence says about movement and mood.
+Warming up|Why skipping the warm-up is a bad idea.
+Home workouts|How to train well with no gym and no equipment.
+Myths about fat loss|Spot reduction, sweating and other myths, explained.
+Training around your cycle|Can women adjust training to their menstrual cycle?
+Bone health|Why bone strength matters for women, especially later in life.
+Screen time and eyes|What long screen hours do to your eyes, and easy habits that help.
+Consistency over intensity|Why showing up beats going hard once a week.`},
+{k:'glow',n:'Beauty & self-care',s:'Beauty',c:'#c43d55',d:'Skin, hair and grooming explained with science, not marketing.',t:`
+Sunscreen|Why dermatologists call it the most important skincare product.
+Skin barrier|What it is, how it gets damaged, and how to repair it.
+Reading an ingredient list|How to tell what a product really contains.
+Retinol|What it does, and why it needs patience and care.
+Niacinamide and vitamin C|Two popular ingredients: what each one actually does.
+Hair fall|Common causes, and when to see a doctor.
+Hair oiling|Desi tradition: what it does and what it doesn’t.
+Fairness creams|What’s really in them, and why some can be dangerous.
+Dermatologist vs influencer|Whose advice should you trust about your skin?
+Acne myths|What causes acne, and what doesn’t.
+Budget skincare|Why a simple routine beats an expensive one.
+Desi home remedies|Which ones help, and which can harm your skin?
+Sleep and skin|Is ‘beauty sleep’ real?
+Diet and skin|What does food actually do to your skin?
+Grooming for interviews|Looking polished without overdoing it.
+Minimal makeup|What a five-minute everyday look needs.
+Fragrance|How perfume works, and why it smells different on different people.
+Beauty standards|Who decides what is beautiful, and how is that changing?
+Self-care vs self-indulgence|Where is the line?
+Nail and hand care|Simple habits that keep hands healthy.`}];
+TH.forEach(t=>t.t=t.t.trim().split('\n').map(l=>{const[p,a]=l.split('|');return{p:p.trim(),a:(a||'').trim(),th:t,id:t.k+':'+p.trim()}}));
+
+const K='spinExplain.v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+let st={on:TH.map(t=>t.k),seen:{},sound:true};
+try{const s=JSON.parse(localStorage.getItem(K));if(s&&Array.isArray(s.on))st=Object.assign(st,s);st.on=st.on.filter(k=>TH.some(t=>t.k===k));if(!st.on.length)st.on=TH.map(t=>t.k)}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+const mod=(n,m)=>((n%m)+m)%m;
+
+let L=[];
+function build(only){
+  const all=[];TH.filter(t=>only?t.k===only:st.on.includes(t.k)).forEach(t=>all.push(...t.t));
+  for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[all[i],all[j]]=[all[j],all[i]]}
+  L=all;
+}
+
+const H=60,STEP=16,R=Math.round(H/2/Math.tan(STEP/2*Math.PI/180)),VIS=11;
+const items=$('items'),drum=$('drum');
+const nodes=[];for(let i=0;i<VIS;i++){const d=document.createElement('div');d.className='it';d.innerHTML='<b></b><span></span><small></small>';items.appendChild(d);nodes.push({el:d,b:d.children[0],sp:d.children[1],sm:d.children[2],idx:null})}
+let pos=0;
+function render(){
+  const base=Math.round(pos);
+  nodes.forEach((n,k)=>{
+    const i=base+k-Math.floor(VIS/2),d=i-pos,ang=d*STEP;
+    const x=L[mod(i,L.length)];
+    if(n.idx!==i){n.idx=i;n.b.style.background=x.th.c;n.sp.textContent=x.p;n.sm.textContent=x.th.s;n.el.style.setProperty('--ic',x.th.c)}
+    n.el.style.transform=`translateZ(${-R}px) rotateX(${-ang}deg) translateZ(${R}px)`;
+    n.el.style.opacity=Math.abs(ang)>88?0:Math.max(.15,1-Math.abs(d)*.13);
+    n.el.classList.toggle('c',Math.abs(d)<.5);
+  });
+  drum.style.setProperty('--wc',L[mod(base,L.length)].th.c);
+}
+
+let ac=null,lastTick=-1,lastT=0;
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();return ac}catch(e){return null}}
+function tick(){if(!st.sound)return;const now=performance.now();if(now-lastT<28)return;lastT=now;
+  const a=audio();if(!a)return;try{const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=1800;g.gain.setValueAtTime(.04,a.currentTime);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.03);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.035)}catch(e){}}
+function ding(){if(!st.sound)return;const a=audio();if(!a)return;try{[660,990].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;const t=a.currentTime+i*.12;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.55)})}catch(e){}}
+function setPos(p){pos=p;const r=Math.round(pos);if(r!==lastTick){lastTick=r;tick()}render()}
+
+let raf=null;
+const ease=t=>1-Math.pow(1-t,4);
+function animateTo(target,ms,done){cancelAnimationFrame(raf);const from=pos,t0=performance.now();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)ms=1;
+  const step=now=>{const t=Math.min(1,(now-t0)/ms);setPos(from+(target-from)*ease(t));if(t<1)raf=requestAnimationFrame(step);else{raf=null;done&&done()}};
+  raf=requestAnimationFrame(step)}
+let spinning=false,cur=null;
+function lock(on){spinning=on;$('spin').disabled=on;$('same').disabled=on}
+function waiting(){drum.classList.remove('won');$('win').classList.add('waiting');$('wPhrase').textContent='Spinning…';$('wAngle').hidden=true;$('wNote').hidden=true;$('wFoot').hidden=true;$('wTag').textContent='Your topic'}
+function landed(){lock(false);const x=L[mod(Math.round(pos),L.length)];st.seen[x.id]=1;save();drum.classList.add('won');ding();show(x)}
+function spin(only){
+  if(spinning)return;build(only);lastTick=Math.round(pos);
+  const unseen=L.map((x,i)=>i).filter(i=>!st.seen[L[i].id]);
+  let pick;if(unseen.length)pick=unseen[Math.floor(Math.random()*unseen.length)];
+  else{L.forEach(x=>delete st.seen[x.id]);pick=Math.floor(Math.random()*L.length)}
+  const base=Math.round(pos),laps=3+Math.floor(Math.random()*2);
+  let target=base+laps*L.length+mod(pick-mod(base,L.length),L.length);
+  if(target-base<60)target+=L.length;
+  lock(true);waiting();nodes.forEach(n=>n.idx=null);
+  animateTo(target,4200+Math.random()*900,landed);
+}
+function show(x){cur=x;const w=$('win');w.classList.remove('waiting','show');void w.offsetWidth;w.classList.add('show');w.style.setProperty('--c',x.th.c);
+  $('wTag').innerHTML=I[x.th.k]+esc(x.th.n);$('wPhrase').textContent=x.p;
+  $('wAngle').innerHTML='<b>What to cover</b>'+esc(x.a);$('wAngle').hidden=true;$('angBtn').textContent='What to cover';
+  const note=x.th.k==='law'?'Laws change and can differ by province. Check a current official source before you publish.':x.th.k==='fit'||x.th.k==='glow'?'General information, not medical advice. Cite a doctor, dermatologist or trusted health source.':'';
+  $('wNote').textContent=note;$('wNote').hidden=!note;
+  $('look').href='https://www.google.com/search?q='+encodeURIComponent(x.p+(x.th.k==='law'||x.th.k==='pk'?' Pakistan':x.th.k==='ver'||x.th.k==='chip'?' semiconductor':''));
+  $('wFoot').hidden=false;
+  const left=TH.filter(t=>st.on.includes(t.k)).reduce((a,t)=>a+t.t.filter(y=>!st.seen[y.id]).length,0);
+  $('foot').textContent=`${left} topics on the wheel you haven’t landed on yet`}
+
+let drag=null;
+drum.addEventListener('pointerdown',e=>{if(spinning)return;cancelAnimationFrame(raf);drum.setPointerCapture(e.pointerId);drum.classList.add('drag');drum.classList.remove('won');
+  drag={y:e.clientY,p:pos,hist:[{y:e.clientY,t:performance.now()}]}});
+drum.addEventListener('pointermove',e=>{if(!drag)return;setPos(drag.p-(e.clientY-drag.y)/H);drag.hist.push({y:e.clientY,t:performance.now()});if(drag.hist.length>6)drag.hist.shift()});
+function release(){if(!drag)return;drum.classList.remove('drag');const h=drag.hist,a=h[0],b=h[h.length-1],dt=Math.max(1,b.t-a.t);
+  const v=-(b.y-a.y)/H/dt;drag=null;
+  if(Math.abs(v)<.004){animateTo(Math.round(pos),220);return}
+  const dist=Math.max(-120,Math.min(120,v*900)),target=Math.round(pos+dist);
+  lock(true);waiting();animateTo(target,Math.min(4200,700+Math.abs(dist)*55),landed)}
+drum.addEventListener('pointerup',release);drum.addEventListener('pointercancel',release);
+let wt=null;drum.addEventListener('wheel',e=>{if(spinning)return;e.preventDefault();cancelAnimationFrame(raf);drum.classList.remove('won');setPos(pos+e.deltaY/H/2);clearTimeout(wt);
+  wt=setTimeout(()=>{lock(true);animateTo(Math.round(pos),220,landed)},180)},{passive:false});
+drum.addEventListener('keydown',e=>{if(spinning)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();drum.classList.remove('won');lock(true);animateTo(Math.round(pos)+(e.key==='ArrowDown'?1:-1),200,landed)}});
+
+$('spin').onclick=()=>spin();
+$('same').onclick=()=>spin(cur?cur.th.k:null);
+$('snd').onclick=()=>{st.sound=!st.sound;save();syncSnd()};
+function syncSnd(){$('snd').setAttribute('aria-pressed',st.sound);$('snd').textContent=st.sound?'Sound on':'Sound off'}
+$('angBtn').onclick=()=>{const a=$('wAngle');a.hidden=!a.hidden;$('angBtn').textContent=a.hidden?'What to cover':'Hide'};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(cur.p);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Blocked'}setTimeout(()=>$('copy').textContent='Copy',1500)};
+
+function tiles(){$('tiles').innerHTML=TH.map(t=>`<button class="tile" style="--c:${t.c}" aria-pressed="${st.on.includes(t.k)}" data-k="${t.k}"><span style="color:${t.c};grid-row:span 3">${I[t.k]}</span><h3>${esc(t.n)}</h3><p>${esc(t.d)}</p><span class="on">${t.t.length} topics</span></button>`).join('');
+  const total=TH.filter(t=>st.on.includes(t.k)).reduce((a,t)=>a+t.t.length,0);$('foot').textContent=`${total} topics on the wheel`}
+function refresh(){tiles();build();nodes.forEach(n=>n.idx=null);render()}
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||spinning)return;const k=b.dataset.k;
+  st.on=st.on.includes(k)?st.on.filter(x=>x!==k):[...st.on,k];if(!st.on.length)st.on=[k];save();refresh()});
+$('allOn').onclick=()=>{if(spinning)return;st.on=TH.map(t=>t.k);save();refresh()};
+
+syncSnd();refresh();
+}
+</script>
+</body>
+</html>
